@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ThanhPad · Mô phỏng</title>
+<link rel="stylesheet" href="sim.css">
+<header>
+  <svg viewBox="0 0 36 36" width="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#60e4bf"/><path d="M8 10h20v5H8zm0 9h5v7H8zm7 0h6v7h-6zm8 0h5v7h-5z" fill="#102729"/></svg>
+  <strong>ThanhPad</strong><span class="sub">Mô phỏng</span>
+  <span id="status" role="status">Khởi động…</span>
+  <button id="pause">Ⅱ &nbsp; Tạm dừng</button><button id="reset" title="Khởi động lại bo, giữ gán phím">↻ &nbsp; Reset</button>
+</header>
+<main>
+  <section class="stage">
+    <div class="caption">SUPERMINI &nbsp; / &nbsp; nRF52840</div>
+    <div class="board" id="board">
+      <svg viewBox="0 0 700 345" class="traces" aria-hidden="true">
+        <defs><pattern id="tracks" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 1h7" stroke="#379887" stroke-width="2"/></pattern></defs>
+        <g fill="none" stroke="#339083" stroke-width="2">
+          <path d="M64 260V185l32-32h214l46-46h255M85 250v-59l28-28h205l46-46h250M115 265v-63l29-29h181l46-46h210M213 242v-48l10-10h110l48-48h239"/>
+          <path d="M469 255v-98l47-47h72M481 254v-91l43-43h66M523 275V172l12-12h49M605 271v-88l25-25V90M615 271v-85l25-25V90M630 273v-80l20-20V80"/>
+          <path d="M352 272h51l36-36V135l32-32h89M350 262h50l29-29V130l39-39h102M359 252h37l23-23V125l46-46h124M200 285h42l43 43h134l48-48H570"/>
+        </g>
+        <path fill="url(#tracks)" d="M285 40h250v28H285z"/>
+        <g stroke="#b6b38c" stroke-width="3" fill="#0c3934">
+          <circle cx="104" cy="194" r="3"/><circle cx="286" cy="196" r="3"/><circle cx="294" cy="188" r="3"/>
+          <circle cx="460" cy="151" r="3"/><circle cx="492" cy="170" r="3"/><circle cx="550" cy="187" r="3"/>
+          <circle cx="404" cy="115" r="3"/><circle cx="404" cy="126" r="3"/><circle cx="404" cy="137" r="3"/>
+        </g>
+      </svg>
+      <i class="hole"></i><i class="hole"></i><i class="hole"></i><i class="hole"></i>
+      <div class="tft"><canvas id="screen" width="160" height="80"></canvas></div>
+      <div class="brand">ThanhPad<small>ST7735S &nbsp; • &nbsp; 160 × 80</small></div>
+      <div class="module"><div class="usb"></div><div class="chip">nRF<br>52840</div><div class="antenna"></div></div>
+      <div id="keys"></div>
+      <div class="encoder">
+        <button id="left" aria-label="Xoay trái">↶</button>
+        <button id="knob" aria-label="Nhấn núm" title="Nhấn hoặc cuộn chuột"><span></span></button>
+        <button id="right" aria-label="Xoay phải">↷</button>
+      </div>
+    </div>
+    <div class="hint"><span><kbd>1</kbd> – <kbd>4</kbd> Phím</span><span><kbd>←</kbd> <kbd>→</kbd> Xoay hoặc cuộn</span><span><kbd>Space</kbd> Nhấn núm</span></div>
+  </section>
+  <aside>
+    <nav><button data-tab="display" class="selected">Màn hình</button><button data-tab="macros">Macro</button><button data-tab="pins">GPIO</button></nav>
+    <section id="display">
+      <form id="message">
+        <label for="text">Nội dung TFT</label>
+        <input id="text" value="hello" required maxlength="40" autocomplete="off">
+        <div class="row">
+          <label class="color"><input type="color" id="fg" value="#ffffff">Chữ</label>
+          <label class="color"><input type="color" id="bg" value="#000000">Nền</label>
+        </div>
+        <div class="row"><button class="primary" id="send">Gửi chữ</button><button id="fill" type="button">Tô nền</button></div>
+      </form>
+      <hr>
+      <label for="photo">Ảnh RGB565</label>
+      <input id="photo" type="file" accept="image/*">
+      <button id="upload">Gửi ảnh</button>
+      <progress id="progress" hidden max="1"></progress>
+      <hr>
+      <label class="toggle">Đèn nền<input type="checkbox" id="light" checked></label>
+    </section>
+    <section id="macros" hidden>
+      <label class="toggle">Bật macro USB ảo<input type="checkbox" id="armed"></label>
+      <p>Chỉ ghi phím vào nhật ký. Mỗi lần nhấn hoặc xoay chạy một chuỗi.</p>
+      <hr>
+      <label for="slot">Đầu vào</label>
+      <select id="slot"></select>
+      <div id="steps"></div>
+      <div class="row"><button id="add">+ Bước</button><button id="save" class="primary">Lưu macro</button></div>
+    </section>
+    <section id="pins" hidden>
+      <label>GPIO đầu vào · mức điện</label>
+      <div id="levels"></div>
+      <p id="edges"></p>
+      <hr>
+      <label>74HC595 · Giữ để thử LED</label>
+      <div id="leds"></div>
+      <p id="mask"></p>
+    </section>
+  </aside>
+  <section class="monitor">
+    <div><b>›_ &nbsp; Nhật ký</b><span id="hid">Macro tắt</span><button id="clear">Xóa</button></div>
+    <div id="events" role="log"></div>
+  </section>
+</main>
+<script src="pad.js"></script>
+<script src="sim.js"></script>
+</html>

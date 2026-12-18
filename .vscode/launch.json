@@ -1,0 +1,17 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "ThanhPad • Mô phỏng",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/simulator/server.py",
+            "console": "internalConsole",
+            "serverReadyAction": {
+                "action": "openIntegratedBrowser",
+                "pattern": "ThanhPad: http://127\\.0\\.0\\.1:([0-9]+)/",
+                "uriFormat": "http://127.0.0.1:%s/"
+            }
+        }
+    ]
+}

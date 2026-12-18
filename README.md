@@ -3,6 +3,41 @@
 Bản thử cho SuperMini nRF52840 dùng bootloader nice!nano UF2 và S140 6.1.1.
 Màn hình ST7735S 160×80, hàng chân cắm phía trên. Pinout nằm trong DESIGN.md.
 
+## Mô phỏng bo trong VS Code
+
+Mở thư mục `banphim_nrf` trong VS Code. Trong **Run and Debug**, chọn
+**ThanhPad • Mô phỏng** rồi nhấn **F5**. Tab trình duyệt tích hợp sẽ mở sau khi
+biên dịch phần C. Dừng bằng **Shift+F5**. Cần Python 3, trình biên dịch `cc`
+trên Linux và extension Python Debugger cho F5.
+
+Nếu tab không tự mở, nhấp vào địa chỉ `http://127.0.0.1:…/` trong **Debug Console**.
+Cũng có thể chạy riêng từ thư mục gốc và mở địa chỉ in ra trong Chrome.
+
+```sh
+python3 simulator/server.py
+```
+
+![Giao diện mô phỏng ThanhPad](simulator/preview.png)
+
+- Nhấn giữ SW1–SW4 bằng chuột hoặc các phím **1–4**. Cuộn trên núm hoặc dùng
+  **← →** để xoay. Bấm núm hoặc **Space** để nhấn. Khi đang nhập chữ, bấm
+  vào vùng trống trên bo để dùng lại phím tắt.
+- Trong **Macro**, bật USB ảo rồi thử SW1. Nhật ký sẽ hiện F5. Mỗi đầu vào
+  có thể lưu tối đa 8 bước. **Reset** giữ gán phím và tắt macro.
+  Tải lại trang tạo bo mới với gán mặc định.
+- Trong **Màn hình**, gửi chữ, ảnh hoặc đổi đèn nền. Chữ ASCII tối đa 13 ký tự
+  dùng font firmware. Chữ khác được vẽ thành ảnh RGB565 giống app.
+- Trong **GPIO**, xem mức chân, số cạnh A/B và giữ D11–D14 hoặc D21–D24
+  để thử LED. **Tạm dừng** nhả các phím và dừng nhận thao tác trên bo.
+
+Mỗi lần khởi động máy chủ, trình mô phỏng biên dịch `firmware/src/protocol.c`
+và dùng chung hàm vẽ trong `firmware/src/pixels.h`. Sau khi sửa C, khởi động
+lại máy chủ. Gói lệnh từ `app/pad.js` đi qua HTTP cục bộ, gồm cả chia gói
+ảnh và kiểm tra CRC. JavaScript mô phỏng phím, encoder và LED. Bản này
+không chạy ELF Zephyr, không mô phỏng thời gian chống dội, tín hiệu điện,
+radio BLE, USB thật, flash hay MCUboot. Chạy `python3 tests/simulator.py`
+để kiểm tra với Google Chrome ở chế độ không giao diện.
+
 ## Dùng thử
 
 1. Mở **app/index.html** trong Chrome để thử ngay trên máy. Nhấn SW1–4,

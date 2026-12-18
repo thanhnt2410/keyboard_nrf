@@ -36,7 +36,8 @@ __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-.vscode/
+.vscode/*
+!.vscode/launch.json
 .idea/
 .DS_Store
 Thumbs.db

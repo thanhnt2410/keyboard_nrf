@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include <errno.h>
+#include "pixels.h"
 
 #define USER DT_PATH(zephyr_user)
 #define PIN(name, prop) static const struct gpio_dt_spec name = GPIO_DT_SPEC_GET(USER, prop)
@@ -18,8 +19,8 @@ PIN(sr_oe, sr_oe_gpios);
 PIN(sr_latch, sr_latch_gpios);
 
 /* Landscape, connector above the display: swap panel axes and offsets. */
-#define WIDTH 160
-#define HEIGHT 80
+#define WIDTH PAD_WIDTH
+#define HEIGHT PAD_HEIGHT
 #define X_OFFSET 0
 #define Y_OFFSET 24
 
@@ -108,30 +109,6 @@ static void display_init(void)
     k_msleep(10);
     CMD(0x29);       /* Display on; backlight stays off until drawing ends */
     k_msleep(100);
-}
-
-#include "protocol.h"
-#include "font.h"
-
-static uint16_t pixel_color(const struct pad_state *s, enum pad_effect mode, int x, int y)
-{
-    if (mode == PAD_EFFECT_FRAME) {
-        const uint8_t *p = s->frame + 2 * (y * WIDTH + x);
-        return (p[0] << 8) | p[1];
-    }
-    if (mode == PAD_EFFECT_FILL) return s->background;
-    int count = strlen(s->text);
-    int lines = count > 20 ? 2 : 1;
-    int scale = count <= 10 ? 2 : 1;
-    y -= (HEIGHT - lines * 14 * scale) / 2;
-    if (y < 0 || y >= lines * 14 * scale) return s->background;
-    int line = y / (14 * scale);
-    int chars = MIN(20, count - line * 20);
-    x -= (WIDTH - chars * 8 * scale) / 2;
-    if (x < 0 || x >= chars * 8 * scale) return s->background;
-    int c = s->text[line * 20 + x / (8 * scale)];
-    return font[c - 32][y / scale % 14] & BIT(x / scale % 8)
-        ? s->foreground : s->background;
 }
 
 int display_draw(const struct pad_state *s, enum pad_effect mode)
