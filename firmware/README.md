@@ -14,6 +14,25 @@ Chạy từ thư mục gốc. Máy này có NCS 3.4.3 ở /var/tmp/thanh-ncs/v3.
 toolchain ~/ncs/toolchains/197d1ad490. Đổi NRF_HELLO_SDK và NRF_HELLO_TOOLCHAIN
 nếu chuyển sang máy khác. Thư mục /var/tmp có thể bị hệ thống dọn.
 
+### macOS
+
+Đã build được trên macOS 27 (Apple silicon) với NCS 3.4.3. Tải `nrfutil`, cài
+toolchain (macOS luôn đặt ở /opt/nordic/ncs, lần đầu hỏi mật khẩu máy), rồi lấy SDK.
+Đặt repo ở đường dẫn không có dấu cách, nếu không bước devicetree báo lỗi.
+
+```sh
+nrfutil install toolchain-manager
+nrfutil toolchain-manager install --ncs-version v3.4.3
+nrfutil toolchain-manager launch --ncs-version v3.4.3 -- west init -m https://github.com/nrfconnect/sdk-nrf --mr v3.4.3 ~/ncs/v3.4.3
+cd ~/ncs/v3.4.3 && nrfutil toolchain-manager launch --ncs-version v3.4.3 -- west update --narrow -o=--depth=1
+export NRF_HELLO_SDK=~/ncs/v3.4.3
+export NRF_HELLO_TOOLCHAIN=$(nrfutil toolchain-manager list | awk '/v3.4.3/{print $NF}')
+export PAD_KEY=/đường/dẫn/tới/pad.pem
+```
+
+Sau đó chạy các lệnh build ở dưới như trên Linux. `package.py` cần
+`pip install cryptography`.
+
 Khóa ký hiện có trong **firmware/.keys/pad.pem**. Sao lưu riêng và giữ bí mật,
 không đưa .keys vào Git hoặc vào APK. public.pem là khóa công khai khớp với MCUboot.
 PAD_KEY có thể trỏ tới file khóa riêng khác, kèm public.pem cùng thư mục.
@@ -63,4 +82,16 @@ Các kiểm tra trên máy gồm build, kiểm tra khóa và chữ ký, cùng ha
 gcc -std=c11 -Wall -Werror -fsanitize=undefined -Ifirmware/src tests/protocol.c firmware/src/protocol.c -o /tmp/checkpad
 /tmp/checkpad
 python3 tests/browser.py
+python3 tests/simulator.py
+python3 tests/link.py
+```
+
+Hai bài dùng trình duyệt tìm Chrome theo thứ tự: biến PAD_CHROME, `google-chrome`
+hoặc `chromium` trong PATH, rồi Google Chrome trong /Applications. Trên máy macOS
+đã thử, Google Chrome bản cài thường không trả kết quả ở chế độ không giao diện.
+Dùng chrome-headless-shell thì cả hai bài qua.
+
+```sh
+npx @puppeteer/browsers install chrome-headless-shell@stable --path /tmp/pad-chrome
+PAD_CHROME=$(echo /tmp/pad-chrome/chrome-headless-shell/*/*/chrome-headless-shell) python3 tests/simulator.py
 ```
