@@ -50,6 +50,10 @@ Chạy máy chủ ở cổng cố định để app biết chỗ nối.
 python3 simulator/server.py --port 8765
 ```
 
+Điện thoại thật cùng mạng Wi-Fi nối được khi thêm `--lan`. Máy chủ in ra địa chỉ
+cho điện thoại, trang mô phỏng vẫn mở trên máy tính ở 127.0.0.1. Chỉ bật `--lan`
+trên mạng tin cậy, vì ai trong mạng cũng nối được vào bo mô phỏng.
+
 Các đường `/link/…` nằm trong [PROTOCOL.md](PROTOCOL.md). Nhật ký trên trang
 ghi `BLE · App ngoài đã nối` khi có app. Liên kết này không có ghép đôi,
 không mô phỏng độ trễ radio, lệnh 0B và cập nhật firmware 30–33 trả mã 6.

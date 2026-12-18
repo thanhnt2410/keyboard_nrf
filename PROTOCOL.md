@@ -46,7 +46,9 @@ Nếu mất ACK, kết nối lại và gửi từ đầu. Không có lệnh BLE 
 `simulator/server.py` mở cho một app ngoài trang cùng các gói ở trên qua HTTP,
 chỉ trên 127.0.0.1. Mọi lệnh là POST, header Host đúng `127.0.0.1:cổng`.
 App ngoài không gửi header Origin. Trình duyệt luôn gửi Origin, nên trang web
-khác bị từ chối với 403. App nối vào bo của trang mở sau cùng. Chưa có trang
+khác bị từ chối với 403. Thêm `--lan` khi chạy máy chủ thì điện thoại thật
+cùng mạng Wi-Fi gọi được các đường `/link/` qua địa chỉ mạng của máy, các
+đường của trang vẫn chỉ nhận từ 127.0.0.1. App nối vào bo của trang mở sau cùng. Chưa có trang
 nào thì máy chủ tạo một bo không có trang.
 
 | Đường | Gửi | Trả |

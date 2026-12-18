@@ -6,6 +6,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 import re
 import secrets
+import socket
 import subprocess
 import tempfile
 import threading
@@ -100,8 +101,14 @@ class Handler(BaseHTTPRequestHandler):
         origin = self.headers.get("Origin")
         # A browser always names its Origin on a POST, so only this page gets
         # in from a browser. A native client sends none and may use the link.
-        allowed = origin == "http://" + host or (origin is None and self.path.startswith("/link/"))
-        if self.headers.get("Host") != host or not allowed:
+        link = origin is None and self.path.startswith("/link/")
+        if self.headers.get("Host") == host:
+            allowed = origin == "http://" + host or link
+        else:
+            # Under --lan a phone names this machine by its network address.
+            # Only the link opens to it, never the page's own calls.
+            allowed = self.server.lan and link
+        if not allowed:
             return self.send_error(403)
         try:
             n = int(self.headers.get("Content-Length", "0"))
@@ -236,9 +243,11 @@ class Handler(BaseHTTPRequestHandler):
         return 404
 
 
-def create(lib, port=0, handler=Handler):
-    """A simulator on loopback, ready for serve_forever()."""
-    http = ThreadingHTTPServer(("127.0.0.1", port), handler)
+def create(lib, port=0, handler=Handler, lan=False):
+    """A simulator ready for serve_forever(): on loopback, or with lan on
+    every interface so a phone on the same network reaches the link."""
+    http = ThreadingHTTPServer(("0.0.0.0" if lan else "127.0.0.1", port), handler)
+    http.lan = lan
     http.lib = lib
     http.boards = {}
     http.current = None         # the newest board: the page last opened
@@ -248,12 +257,26 @@ def create(lib, port=0, handler=Handler):
     return http
 
 
+def address():
+    """This machine's address on the network; no packet is sent to find it."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(("192.0.2.1", 9))
+            return probe.getsockname()[0]
+        except OSError:
+            return "địa-chỉ-máy-này"
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--lan", action="store_true",
+                        help="let a phone on the same network use the link")
     args = parser.parse_args()
-    with tempfile.TemporaryDirectory() as tmp, create(build(tmp), args.port) as server:
+    with tempfile.TemporaryDirectory() as tmp, create(build(tmp), args.port, lan=args.lan) as server:
         print(f"ThanhPad: http://127.0.0.1:{server.server_port}/", flush=True)
+        if args.lan:
+            print(f"Link cho điện thoại: http://{address()}:{server.server_port}/link/", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

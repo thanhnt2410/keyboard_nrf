@@ -215,6 +215,31 @@ def test_reloaded_page_takes_the_client_with_it(sim):
     assert sim.page("/screen", board=board) != before
 
 
+def test_phone_on_the_network_reaches_the_link_when_opened(sim):
+    sim.http.lan = True
+    status, token = sim.post("/link/connect", Host=f"192.168.1.20:{sim.port}")
+    assert status == 200 and len(token) == 32, status
+
+
+def test_phone_on_the_network_is_refused_by_default(sim):
+    status, _ = sim.post("/link/connect", Host=f"192.168.1.20:{sim.port}")
+    assert status == 403, status
+
+
+def test_network_opens_the_link_only_never_the_page_calls(sim):
+    sim.http.lan = True
+    name = f"192.168.1.20:{sim.port}"
+    status, _ = sim.post("/new", Host=name, Origin="http://" + name)
+    assert status == 403, status
+
+
+def test_browser_on_the_network_is_refused_on_the_link(sim):
+    sim.http.lan = True
+    name = f"192.168.1.20:{sim.port}"
+    status, _ = sim.post("/link/connect", Host=name, Origin="http://" + name)
+    assert status == 403, status
+
+
 def test_page_calls_still_need_the_page_origin(sim):
     status, _ = sim.post("/new")
     assert status == 403, status
