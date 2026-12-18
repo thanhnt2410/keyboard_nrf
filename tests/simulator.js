@@ -59,5 +59,27 @@
   await click('reset');
   check($('screen').toDataURL()===initial && !$('armed').checked && mapping[0].length===2,'reset');
   check((await request('packet',Uint8Array.of(1,1,0)))[0]===1,'bad packet');
+  // A client outside the page, on the link: it hears the keys and the knob,
+  // and the page shows what it draws and lights.
+  const link=async(path,id,body)=>new Uint8Array(await (await fetch('/link/'+path,
+    {method:'POST',headers:id?{'X-Link':id,'X-Wait':'300'}:{},body})).arrayBuffer());
+  const until=async(test,what)=>{
+    for (let i=0; i<300 && !await test(); i++) await wait(10);
+    check(await test(),what);
+  };
+  const id=new TextDecoder().decode(await link('connect'));
+  await until(()=>$('events').textContent.includes('App ngoài đã nối'),'link shown');
+  key('Digit2',true); key('Digit2',false);
+  await click('right');
+  let heard=[];
+  await until(async()=>(heard=heard.concat(...await link('notify',id))).length>=15,'events heard '+heard);
+  check(heard.join()==='4,1,129,1,1,4,1,129,1,0,4,1,130,6,1','events '+heard);
+  await link('write',id,Uint8Array.of(1,2,0,0x1f,0));
+  await until(()=>pixel()==='0,0,255,255','client fill shown');
+  await link('write',id,Uint8Array.of(1,12,1,0b10));
+  await until(()=>$('led1').classList.contains('on'),'client LED shown');
+  await until(()=>!$('led1').classList.contains('on'),'client LED expires');
+  await link('disconnect',id);
+  await until(()=>$('events').textContent.includes('App ngoài đã ngắt'),'unlink shown');
   return 'PASS';
 })()

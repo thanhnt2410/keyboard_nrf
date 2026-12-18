@@ -30,6 +30,13 @@ void board_reset(struct board *b, bool keep_mapping)
     draw(b, PAD_EFFECT_TEXT);
 }
 
+/* A new connection: main.c drops a half-sent picture and half-sent macros. */
+void board_session(struct board *b)
+{
+    b->pad.uploading = false;
+    memset(b->pad.edit_target, 0, sizeof(b->pad.edit_target));
+}
+
 int board_apply(struct board *b, const uint8_t *packet, size_t n)
 {
     enum pad_effect effect;

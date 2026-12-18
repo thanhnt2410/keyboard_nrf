@@ -8,6 +8,7 @@ for (let i=0; i<26; i++) codes[String.fromCharCode(65+i)] = 4+i;
 for (let i=1; i<=12; i++) codes['F'+i] = 57+i;
 
 let token, busy=false, paused=false, ready=false, mapping=[], phase=0, ticks=0, turns=0;
+let remote=0, linked=false, sending=Promise.resolve();
 const keys=[], held=new Map(), tests=new Map();
 const running = () => ready && !paused;
 function log(tag, message) {
@@ -51,6 +52,36 @@ async function request(path, body) {
   const response=await fetch('/'+path,{method:'POST',headers:{'X-Board':token||''},body});
   if (!response.ok) throw Error('Phiên mô phỏng không khả dụng. Hãy tải lại trang.');
   return new Uint8Array(await response.arrayBuffer());
+}
+// Keys and the knob as main.c reports them, for a client on the link. One
+// after another, so a press never overtakes its release.
+function input(id, value) {
+  sending=sending.then(()=>request('input',Uint8Array.of(id,value))).catch(()=>{});
+}
+// The server answers when the link's client connects, draws or lights LEDs.
+async function watch() {
+  let seen=new Uint8Array(), revision;
+  for (;;) {
+    try {
+      if (!token) throw Error('no board yet');
+      seen=await request('watch',seen);
+    } catch (error) {
+      await new Promise(resolve=>setTimeout(resolve,500));
+      continue;
+    }
+    const now=new DataView(seen.buffer).getUint32(0,true);
+    if (!!seen[4]!==linked) {
+      linked=!!seen[4];
+      log('BLE',linked?'App ngoài đã nối':'App ngoài đã ngắt');
+    }
+    remote=seen[5];
+    gpio();
+    if (revision!==undefined && now!==revision) {
+      await info();
+      await renderScreen();
+    }
+    revision=now;
+  }
 }
 
 // Loop back the companion app's packets through pad_apply() on the host.
@@ -119,6 +150,7 @@ function gpio() {
   let mask=0;
   for (const id of tests.values()) mask|=1<<id;
   for (const id of held.values()) if (id<4) mask|=1<<id;
+  mask|=remote;
   keys.forEach((key,id)=>key.classList.toggle('down',Array.from(held.values()).includes(id)));
   for (let i=0; i<8; i++) {
     $('led'+i).classList.toggle('on',!!(mask&(1<<i)));
@@ -145,6 +177,7 @@ function press(source,id) {
   gpio();
   if (first) {
     log('GPIO',names[id]+' · nhấn · '+pins[id]+' ↓');
+    input(id,1);
     macro(id);
   }
 }
@@ -152,7 +185,10 @@ function release(source) {
   const id=held.get(source);
   if (!held.delete(source)) return;
   gpio();
-  if (!Array.from(held.values()).includes(id)) log('GPIO',names[id]+' · nhả · '+pins[id]+' ↑');
+  if (!Array.from(held.values()).includes(id)) {
+    log('GPIO',names[id]+' · nhả · '+pins[id]+' ↑');
+    input(id,0);
+  }
 }
 function releaseAll() {
   tests.clear();
@@ -175,6 +211,7 @@ function turn(direction) {
   gpio();
   const id=direction<0?5:6;
   log('EC11',names[id]+' · A/B '+trace.map(p=>(p^3).toString(2).padStart(2,'0')).join(' → '));
+  input(id,1);
   macro(id);
 }
 function bindHold(button,id,led=false) {
@@ -332,3 +369,4 @@ $('save').onclick=()=>run(async()=>{
   log('SYS','Đã lưu '+names[id]+' · '+steps.length+' bước');
 });
 run(reset);
+watch();

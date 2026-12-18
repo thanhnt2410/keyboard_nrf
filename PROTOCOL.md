@@ -40,3 +40,31 @@ TX bắt đầu bằng 01, tiếp theo là loại sự kiện.
 
 Ví dụ 01 01 07 FF FF 00 00 68 69 hiển thị hi trắng trên đen. ACK là 01 80 07 00.
 Nếu mất ACK, kết nối lại và gửi từ đầu. Không có lệnh BLE phát trực tiếp HID.
+
+# Liên kết của simulator
+
+`simulator/server.py` mở cho một app ngoài trang cùng các gói ở trên qua HTTP,
+chỉ trên 127.0.0.1. Mọi lệnh là POST, header Host đúng `127.0.0.1:cổng`.
+App ngoài không gửi header Origin. Trình duyệt luôn gửi Origin, nên trang web
+khác bị từ chối với 403. App nối vào bo của trang mở sau cùng. Chưa có trang
+nào thì máy chủ tạo một bo không có trang.
+
+| Đường | Gửi | Trả |
+|---|---|---|
+| /link/connect | Rỗng | Mã phiên 32 ký tự hex. 409 khi đã có app khác đang nối |
+| /link/write | Header X-Link, thân là một gói RX 3–244 byte | Rỗng, như write response. ACK đến qua notify. 400 khi ngắn hơn 3 byte |
+| /link/notify | Header X-Link, X-Wait số ms chờ tối đa (mặc định 5000, tối đa 8000) | Các gói TX nối nhau, mỗi gói đứng sau một byte độ dài. Rỗng khi hết thời gian chờ |
+| /link/disconnect | Header X-Link | Rỗng |
+
+Mã phiên sai hoặc đã hết hạn trả 404. App phải hỏi notify liên tục, im quá 15 giây
+thì coi như đã ngắt. Kết nối mới bỏ ảnh và macro đang gửi dở, như firmware.
+Ping trả gói 83 rồi ACK. Lệnh 0C giữ LED 900 ms. Phím và núm chỉ đến app
+đang nối, bấm trước khi nối thì mất, như notify thật.
+
+Ví dụ với curl, cổng 8765, hiện chữ hi rồi đọc ACK `04 01 80 07 00`.
+
+```sh
+L=$(curl -s -X POST http://127.0.0.1:8765/link/connect)
+printf '\x01\x01\x07\xff\xff\x00\x00hi' | curl -s -X POST -H "X-Link: $L" --data-binary @- http://127.0.0.1:8765/link/write
+curl -s -X POST -H "X-Link: $L" http://127.0.0.1:8765/link/notify | xxd
+```

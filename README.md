@@ -38,6 +38,23 @@ không chạy ELF Zephyr, không mô phỏng thời gian chống dội, tín hi�
 radio BLE, USB thật, flash hay MCUboot. Chạy `python3 tests/simulator.py`
 để kiểm tra với Google Chrome ở chế độ không giao diện.
 
+### Nối app ngoài vào bo mô phỏng
+
+Một app ngoài trang (app điện thoại chạy trong trình giả lập trên cùng máy,
+hoặc một script) nối được vào bo đang mở trên trang: nó nhận phím và núm
+bấm trên trang, còn chữ, ảnh, đèn nền và LED nó gửi thì hiện ngay trên trang.
+Gói gửi và gói nhận giống hệt GATT, chỉ khác đường đi là HTTP trên loopback.
+Chạy máy chủ ở cổng cố định để app biết chỗ nối.
+
+```sh
+python3 simulator/server.py --port 8765
+```
+
+Các đường `/link/…` nằm trong [PROTOCOL.md](PROTOCOL.md). Nhật ký trên trang
+ghi `BLE · App ngoài đã nối` khi có app. Liên kết này không có ghép đôi,
+không mô phỏng độ trễ radio, lệnh 0B và cập nhật firmware 30–33 trả mã 6.
+`python3 tests/link.py` kiểm tra phần này, chỉ cần Python và `cc`.
+
 ## Dùng thử
 
 1. Mở **app/index.html** trong Chrome để thử ngay trên máy. Nhấn SW1–4,

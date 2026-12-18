@@ -1,6 +1,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import subprocess
+from chrome import chrome
 root=Path(__file__).resolve().parents[1]
 html=(root/'app/index.html').read_text()
 for src in ['pad','ui']:
@@ -43,6 +44,6 @@ test="""<script>
 with TemporaryDirectory() as tmp:
     page=Path(tmp)/'test.html'
     page.write_text(html+test)
-    result=subprocess.run(['google-chrome','--headless','--disable-gpu','--disable-background-networking','--user-data-dir='+tmp+'/chrome','--dump-dom',page.as_uri()],capture_output=True,text=True,timeout=20)
+    result=subprocess.run([chrome(),'--headless','--disable-gpu','--disable-background-networking','--user-data-dir='+tmp+'/chrome','--dump-dom',page.as_uri()],capture_output=True,text=True,timeout=20)
     assert '<title>PASSED</title>' in result.stdout,(result.stdout[:300],result.stderr[-400:])
     print('Simulator, Android bridge mock, BLE event and frame passed')

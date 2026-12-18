@@ -1,5 +1,4 @@
 """Run the simulator's end-to-end test with a temporary HTTP server and Chrome profile."""
-from http.server import ThreadingHTTPServer
 from pathlib import Path
 from queue import Queue
 import subprocess
@@ -10,6 +9,7 @@ import threading
 root = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(root / "simulator"))
 import server
+from chrome import chrome
 
 result = Queue()
 
@@ -37,12 +37,9 @@ class TestHandler(server.Handler):
             super().do_POST()
 
 
-with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), TestHandler) as http:
-    http.lib = server.build(tmp)
-    http.boards = {}
-    http.lock = threading.Lock()
+with tempfile.TemporaryDirectory() as tmp, server.create(server.build(tmp), handler=TestHandler) as http:
     threading.Thread(target=http.serve_forever, daemon=True).start()
-    with subprocess.Popen(["google-chrome", "--headless", "--disable-gpu",
+    with subprocess.Popen([chrome(), "--headless", "--disable-gpu",
                            "--disable-background-networking", "--user-data-dir="+tmp+"/chrome",
                            f"http://127.0.0.1:{http.server_port}/"], stderr=subprocess.DEVNULL) as browser:
         try:
