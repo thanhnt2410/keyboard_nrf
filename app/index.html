@@ -1,0 +1,25 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ThanhPad · Phòng thử</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eff2ed;color:#19312c;font:15px/1.5 system-ui}main{max-width:990px;margin:auto;padding:24px 16px}header,.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}h1,h2,p{margin:0 0 10px}h1{letter-spacing:-1.5px;font-size:30px}h2{font-size:18px}section,details{background:white;border:1px solid #d6ddd7;border-radius:18px;padding:18px;margin-bottom:14px}button,input,select{font:inherit;max-width:100%;padding:10px 12px;border-radius:10px;border:1px solid #c9d6ce;background:white;color:inherit}button{cursor:pointer;font-weight:600}button.primary,button:active,.on{background:#12614f;color:white;border-color:#12614f}button:disabled{opacity:.47;cursor:default}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid>div{min-width:0}.device{background:#172f2b;color:#e1f3e9}canvas{display:block;width:100%;max-width:320px;margin:15px auto 22px;image-rendering:pixelated;border:7px solid #0b1e1a;border-radius:9px;background:black}.device button{background:#334e47;border-color:#5b746d;color:white;flex:1;min-height:52px}.device button.on,.device button:active{background:#c6f780;color:#122920}small,#status{color:#46635b}#status{min-height:25px;margin-bottom:14px}#events{height:160px;overflow:auto;font:14px/1.8 monospace;white-space:pre-wrap}.row{margin:10px 0}summary{cursor:pointer;font-weight:650}progress{width:100%;accent-color:#12614f}input[type=text]{min-width:0;flex:1}input[type=color]{padding:3px;height:44px;width:46px}label{display:inline-flex;gap:6px;align-items:center} @media(max-width:680px){.grid{display:block}main{padding:14px}section{padding:15px}}
+#amber button,#buttons button{touch-action:none;user-select:none;-webkit-user-select:none}#buttons button.held{background:white;color:#14362c;box-shadow:0 0 14px #fff9}
+#amber button{color:#ffce82;border-color:#ae8546}#amber button.held{background:#ffb53c;color:#382100;box-shadow:0 0 14px #ffa60099}
+</style>
+<main><header><h1>ThanhPad</h1><div class="row"><button id="sim">Mô phỏng</button><button class="primary" id="connect">Kết nối BLE</button></div></header>
+<div id="status" role="status">Đang mô phỏng · Nhấn các phím bên dưới để thử</div>
+<div class="grid"><div>
+<section class="device"><div id="mode">THANHPAD / SIM</div><canvas width="160" height="80" id="screen"></canvas>
+<small>LED cam · Giữ để thử</small><div class="row" id="amber"></div>
+<div class="row" id="buttons"></div><div class="row" id="dial"></div></section>
+<section><h2>Sự kiện trực tiếp</h2><button id="probe">Đọc kênh A/B</button><p id="channels"></p><div id="events" aria-live="polite"></div></section>
+</div><div>
+<section><h2>Màn hình</h2><div class="row"><input id="text" type="text" value="hello" maxlength="32" aria-label="Nội dung"><button id="send" class="primary">Gửi chữ</button></div>
+<div class="row"><label>Chữ <input type="color" id="fg" value="#ffffff"></label><label>Nền <input type="color" id="bg" value="#000000"></label><button id="fill">Tô nền</button></div>
+<p><small>Chữ tiếng Việt được gửi dưới dạng ảnh.</small></p><input type="file" id="photo" accept="image/*" aria-label="Chọn ảnh">
+<div class="row"><button id="upload">Gửi ảnh</button><button id="light">Tắt đèn nền</button></div><progress id="progress" value="0" max="1"></progress></section>
+<section><h2>Macro USB</h2><select id="slot" aria-label="Phím"></select><div id="steps"></div>
+<div class="row"><button id="plus">+ Bước</button><button id="save" class="primary">Lưu macro</button></div>
+<div class="row"><button id="arm">Bật macro</button><button id="off">Tắt macro</button></div><small>Chỉ phát khi bấm phím hoặc xoay núm. Mỗi bước giữ 50 ms, nghỉ 50 ms.</small></section>
+<details><summary>Cập nhật có chữ ký</summary><p>Chọn ThanhPad.signed.bin. Sau khi bo khởi động lại, kết nối lại và kiểm tra trước khi xác nhận.</p><input type="file" id="fw" accept=".bin"><div class="row"><button id="update">Gửi bản thử</button><button id="confirm">Giữ bản đang chạy</button></div></details>
+</div></div></main>
+<script src="pad.js"></script><script src="ui.js"></script></html>

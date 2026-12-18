@@ -1,0 +1,13 @@
+&flash0 {
+    /delete-node/ partitions;
+    partitions {
+        compatible = "fixed-partitions";
+        #address-cells = <1>;
+        #size-cells = <1>;
+        boot_partition: partition@26000 { label = "mcuboot"; reg = <0x26000 0x12000>; };
+        slot0_partition: partition@38000 { label = "image-0"; reg = <0x38000 0x58000>; };
+        slot1_partition: partition@90000 { label = "image-1"; reg = <0x90000 0x58000>; };
+        scratch_partition: partition@e8000 { label = "image-scratch"; reg = <0xe8000 0x4000>; };
+        storage_partition: partition@ec000 { label = "storage"; reg = <0xec000 0x8000>; };
+    };
+};

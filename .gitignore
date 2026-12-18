@@ -1,0 +1,42 @@
+# Signing keys and local credentials
+.keys/
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+*.pfx
+.env
+.env.*
+!.env.example
+.aws/
+
+# Generated firmware and Android packages
+/release/
+build/
+build-*/
+*.uf2
+*.apk
+*.apk.idsig
+*.signed.bin
+.gradle/
+local.properties
+
+# KiCad local settings, locks and backups
+*.kicad_prl
+~*.lck
+*-backups/
+*.kicad_pcb-bak
+*.kicad_sch-bak
+_autosave-*
+fp-info-cache
+
+# Python and local development tools
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
